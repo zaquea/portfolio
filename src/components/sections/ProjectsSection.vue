@@ -1,186 +1,265 @@
 <template>
-  <section ref="projectsRef" id="works">
-    <motion.h2
-      class="works-h"
-      :style="{ x: prefersReducedMotion ? 0 : headingX }"
-      :variants="headingVariants"
-      :initial="initialVariant"
-      :whileInView="prefersReducedMotion ? false : 'visible'"
-      :inViewOptions="{ once: true, amount: 0.25 }"
-    >projects</motion.h2>
-    <motion.p
-      class="works-hero-p"
-      :style="{ x: prefersReducedMotion ? 0 : introX }"
-      :variants="introVariants"
-      :initial="initialVariant"
-      :whileInView="prefersReducedMotion ? false : 'visible'"
-      :inViewOptions="{ once: true, amount: 0.25 }"
-    >
-      Some of the things I've built while learning, experimenting, and <br />
-      putting my ideas into practice. Each project has taught <br />
-      me something new and helped me become a better developer.
-    </motion.p>
-    <motion.div
-      class="view-all"
-      :variants="ctaVariants"
-      :initial="initialVariant"
-      :whileInView="prefersReducedMotion ? false : 'visible'"
-      :inViewOptions="{ once: true, amount: 0.3 }"
-    >
-      <button
-        id="view-more"
-        type="button"
-        @click="openLink('https://github.com/zaquea?tab=repositories')"
-      >
-        View All
-      </button>
-      <a
-        href="https://github.com/zaquea?tab=repositories"
-        target="_blank"
-        rel="noopener noreferrer"
-        aria-label="Ver todos os projetos no GitHub"
-      >
-        <i
-          class="fa-solid fa-circle-arrow-right fa-rotate-by"
-          id="works-right"
-          style="color: #6269ed; --fa-rotate-angle: -40deg"
-          aria-hidden="true"
-        ></i>
-      </a>
-    </motion.div>
-    <div class="projects-summary">
-      <motion.div
-        class="project-item"
-        :style="{ x: prefersReducedMotion ? 0 : rowOffsets[0] }"
-        :variants="projectVariants"
-        :custom="0"
-        :initial="initialVariant"
-        :whileInView="prefersReducedMotion ? false : 'visible'"
-        :inViewOptions="{ once: true, amount: 0.14 }"
-      >
-        <span class="project-year">2026</span>
-
-        <div class="project-info">
-          <h3>My first project: Bible</h3>
-          <p>
-            A Bible-centered web project that gave me hands-on front-end
-            experience and helped turn an idea into a usable digital product.
-          </p>
-        </div>
-
-        <button
-          class="project-btn"
-          type="button"
-          @click="openLink('https://github.com/zaquea/Bible')"
+  <section
+    ref="projectsRef"
+    id="works"
+    :class="{ 'is-static': isStatic }"
+    :style="sectionStyle"
+  >
+    <div class="works-stage">
+      <div class="works-intro">
+        <motion.h2
+          class="works-h"
+          :variants="headingVariants"
+          :initial="initialVariant"
+          :whileInView="prefersReducedMotion ? false : 'visible'"
+          :inViewOptions="{ once: true, amount: 0.25 }"
+        >projects</motion.h2>
+        <motion.p
+          class="works-hero-p"
+          :variants="introVariants"
+          :initial="initialVariant"
+          :whileInView="prefersReducedMotion ? false : 'visible'"
+          :inViewOptions="{ once: true, amount: 0.25 }"
         >
-          Discover
-        </button>
-      </motion.div>
-
-      <motion.div
-        class="project-item featured"
-        :style="{ x: prefersReducedMotion ? 0 : rowOffsets[1] }"
-        :variants="projectVariants"
-        :custom="1"
-        :initial="initialVariant"
-        :whileInView="prefersReducedMotion ? false : 'visible'"
-        :inViewOptions="{ once: true, amount: 0.14 }"
-      >
-        <span class="project-year">2026</span>
-
-        <div class="project-info">
-          <h3>This portfolio</h3>
-          <p>
-            My portfolio brings together selected work and the skills I’m
-            developing in Linux system administration, cloud security, and
-            front-end development.
-          </p>
-        </div>
-
-        <button
-          class="project-btn"
-          type="button"
-          @click="openLink('https://github.com/zaquea/portfolio')"
+          Some of the things I've built while learning, experimenting, and <br />
+          putting my ideas into practice. Each project has taught <br />
+          me something new and helped me become a better developer.
+        </motion.p>
+        <motion.div
+          class="view-all"
+          :variants="ctaVariants"
+          :initial="initialVariant"
+          :whileInView="prefersReducedMotion ? false : 'visible'"
+          :inViewOptions="{ once: true, amount: 0.3 }"
         >
-          Discover
-        </button>
-      </motion.div>
-
-      <motion.div
-        class="project-item"
-        :style="{ x: prefersReducedMotion ? 0 : rowOffsets[2] }"
-        :variants="projectVariants"
-        :custom="2"
-        :initial="initialVariant"
-        :whileInView="prefersReducedMotion ? false : 'visible'"
-        :inViewOptions="{ once: true, amount: 0.14 }"
+          <button
+            id="view-more"
+            type="button"
+            @click="openLink('https://github.com/zaquea?tab=repositories')"
+          >
+            View All
+          </button>
+          <a
+            href="https://github.com/zaquea?tab=repositories"
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Ver todos os projetos no GitHub"
+          >
+            <i
+              class="fa-solid fa-circle-arrow-right fa-rotate-by"
+              id="works-right"
+              style="color: #6269ed; --fa-rotate-angle: -40deg"
+              aria-hidden="true"
+            ></i>
+          </a>
+        </motion.div>
+      </div>
+      <div
+        ref="projectsViewportRef"
+        class="projects-viewport"
+        @focusin="revealFocusedProject"
       >
-        <span class="project-year">2026</span>
-
-        <div class="project-info">
-          <h3>Server status project</h3>
-          <p>
-            A hands-on Linux and Bash project focused on checking server status
-            and applying practical system-administration concepts.
-          </p>
-        </div>
-
-        <button
-          class="project-btn"
-          type="button"
-          @click="openLink('https://github.com/zaquea/server_status')"
+        <motion.div
+          ref="projectsTrackRef"
+          class="projects-summary"
+          role="list"
+          aria-label="Selected projects"
+          :style="{ x: isStatic ? 0 : horizontalX }"
         >
-          Discover
-        </button>
-      </motion.div>
+          <motion.div
+            class="project-item"
+            role="listitem"
+            :variants="projectVariants"
+            :custom="0"
+            :initial="initialVariant"
+            :whileInView="prefersReducedMotion ? false : 'visible'"
+            :inViewOptions="{ once: true, amount: 0.14 }"
+          >
+            <span class="project-year">2026</span>
+
+            <div class="project-info">
+              <h3>My first project: Bible</h3>
+              <p>
+                A Bible-centered web project that gave me hands-on front-end
+                experience and helped turn an idea into a usable digital product.
+              </p>
+            </div>
+
+            <button
+              class="project-btn"
+              type="button"
+              @click="openLink('https://github.com/zaquea/Bible')"
+            >
+              Discover
+            </button>
+          </motion.div>
+
+          <motion.div
+            class="project-item featured"
+            role="listitem"
+            :variants="projectVariants"
+            :custom="1"
+            :initial="initialVariant"
+            :whileInView="prefersReducedMotion ? false : 'visible'"
+            :inViewOptions="{ once: true, amount: 0.14 }"
+          >
+            <span class="project-year">2026</span>
+
+            <div class="project-info">
+              <h3>This portfolio</h3>
+              <p>
+                My portfolio brings together selected work and the skills I’m
+                developing in Linux system administration, cloud security, and
+                front-end development.
+              </p>
+            </div>
+
+            <button
+              class="project-btn"
+              type="button"
+              @click="openLink('https://github.com/zaquea/portfolio')"
+            >
+              Discover
+            </button>
+          </motion.div>
+
+          <motion.div
+            class="project-item"
+            role="listitem"
+            :variants="projectVariants"
+            :custom="2"
+            :initial="initialVariant"
+            :whileInView="prefersReducedMotion ? false : 'visible'"
+            :inViewOptions="{ once: true, amount: 0.14 }"
+          >
+            <span class="project-year">2026</span>
+
+            <div class="project-info">
+              <h3>Server status project</h3>
+              <p>
+                A hands-on Linux and Bash project focused on checking server
+                status and applying practical system-administration concepts.
+              </p>
+            </div>
+
+            <button
+              class="project-btn"
+              type="button"
+              @click="openLink('https://github.com/zaquea/server_status')"
+            >
+              Discover
+            </button>
+          </motion.div>
+        </motion.div>
+      </div>
     </div>
   </section>
 </template>
 
 <script setup>
-import { computed, ref } from "vue";
-import {
-  motion,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-} from "motion-v";
+import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { motion, useReducedMotion, useScroll, useTransform } from "motion-v";
 
 const projectsRef = ref(null);
+const projectsViewportRef = ref(null);
+const projectsTrackRef = ref(null);
 const prefersReducedMotion = useReducedMotion();
+const isCompact = ref(false);
+const viewportHeight = ref(0);
+const scrollDistance = ref(0);
+const isStatic = computed(
+  () => prefersReducedMotion.value || isCompact.value,
+);
 const initialVariant = computed(() =>
   prefersReducedMotion.value ? "visible" : "hidden",
 );
+const sectionStyle = computed(() => ({
+  "--viewport-height": viewportHeight.value
+    ? `${viewportHeight.value}px`
+    : "100svh",
+  "--scroll-distance": `${isStatic.value ? 0 : scrollDistance.value}px`,
+}));
 
 const { scrollYProgress } = useScroll({
   target: projectsRef,
-  offset: ["start end", "end start"],
+  offset: ["start start", "end end"],
 });
-const easedProgress = useSpring(scrollYProgress, {
-  stiffness: 82,
-  damping: 27,
-  restDelta: 0.001,
+const horizontalX = useTransform(
+  scrollYProgress,
+  (progress) => -progress * scrollDistance.value,
+);
+
+let resizeObserver;
+
+function measureHorizontalTrack() {
+  if (typeof window === "undefined") return;
+
+  isCompact.value = window.matchMedia("(max-width: 760px)").matches;
+  viewportHeight.value = window.innerHeight;
+
+  const viewport = projectsViewportRef.value;
+  const track = projectsTrackRef.value?.$el ?? projectsTrackRef.value;
+
+  if (isStatic.value || !viewport || !track) {
+    scrollDistance.value = 0;
+    return;
+  }
+
+  scrollDistance.value = Math.max(0, track.scrollWidth - viewport.clientWidth);
+}
+
+function revealFocusedProject(event) {
+  if (isStatic.value || !event.target.matches(":focus-visible")) return;
+
+  const viewport = projectsViewportRef.value;
+  const project = event.target.closest(".project-item");
+  if (!viewport || !project) return;
+  viewport.scrollLeft = 0;
+
+  const viewportRect = viewport.getBoundingClientRect();
+  const projectRect = project.getBoundingClientRect();
+  if (
+    projectRect.left >= viewportRect.left &&
+    projectRect.right <= viewportRect.right
+  ) {
+    return;
+  }
+
+  const targetX = Math.max(
+    0,
+    Math.min(
+      scrollDistance.value,
+      project.offsetLeft + project.offsetWidth / 2 - viewport.clientWidth / 2,
+    ),
+  );
+  const sectionTop = projectsRef.value.getBoundingClientRect().top + window.scrollY;
+
+  window.scrollTo({
+    top: sectionTop + targetX,
+    behavior: prefersReducedMotion.value ? "auto" : "smooth",
+  });
+}
+
+onMounted(() => {
+  measureHorizontalTrack();
+  window.addEventListener("resize", measureHorizontalTrack, { passive: true });
+
+  if (typeof ResizeObserver !== "undefined") {
+    resizeObserver = new ResizeObserver(measureHorizontalTrack);
+    if (projectsViewportRef.value) {
+      resizeObserver.observe(projectsViewportRef.value);
+    }
+    const track = projectsTrackRef.value?.$el ?? projectsTrackRef.value;
+    if (track) resizeObserver.observe(track);
+  }
 });
-const headingX = useTransform(easedProgress, [0, 1], [22, -22]);
-const introX = useTransform(easedProgress, [0, 1], [-18, 18]);
-const rowOffsets = [
-  useSpring(useTransform(easedProgress, [0, 1], [-20, 20]), {
-    stiffness: 75,
-    damping: 24,
-    restDelta: 0.001,
-  }),
-  useSpring(useTransform(easedProgress, [0, 1], [20, -20]), {
-    stiffness: 75,
-    damping: 24,
-    restDelta: 0.001,
-  }),
-  useSpring(useTransform(easedProgress, [0, 1], [-16, 16]), {
-    stiffness: 75,
-    damping: 24,
-    restDelta: 0.001,
-  }),
-];
+
+watch(prefersReducedMotion, measureHorizontalTrack);
+
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", measureHorizontalTrack);
+  resizeObserver?.disconnect();
+});
 
 const headingVariants = {
   hidden: { opacity: 0, y: 28, clipPath: "inset(0 18% 0 0)" },
@@ -236,35 +315,72 @@ function openLink(url) {
 <style scoped>
 #works {
   width: 100%;
-  min-height: 100vh;
-  min-height: 100svh;
+  height: calc(var(--viewport-height, 100svh) + var(--scroll-distance, 0px));
   box-sizing: border-box;
   background-color: var(--bg);
   margin-top: 28px;
+  padding: 0;
+}
+
+#works.is-static {
+  height: auto;
+  min-height: 100svh;
+}
+
+.works-stage {
+  position: sticky;
+  top: 0;
+  display: flex;
+  height: var(--viewport-height, 100svh);
+  box-sizing: border-box;
+  flex-direction: column;
+  padding: clamp(26px, 4.5vh, 46px) 8% clamp(26px, 4vh, 42px);
+}
+
+#works.is-static .works-stage {
+  position: relative;
+  height: auto;
+  min-height: 100svh;
   padding: 64px 8% 72px;
 }
 
+.works-intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.95fr);
+  align-items: end;
+  column-gap: clamp(20px, 3vw, 44px);
+  row-gap: 12px;
+  margin-bottom: clamp(16px, 2.5vh, 26px);
+}
+
 .works-h {
-  margin: 0 0 12px;
+  grid-column: 1;
+  grid-row: 1;
+  margin: 0;
   color: var(--accent);
-  font-size: clamp(64px, 12vw, 140px);
-  text-align: right;
+  font-size: clamp(64px, 9vw, 124px);
+  line-height: 0.95;
+  text-align: left;
 }
 
 .works-hero-p {
-  width: min(100%, 700px);
-  margin: 0 0 30px auto;
-  margin-top: 24px;
-  text-align: right;
-  font-size: 20px;
+  grid-column: 2;
+  grid-row: 1;
+  width: min(100%, 620px);
+  margin: 0 0 3px;
+  text-align: left;
+  font-size: clamp(15px, 1.35vw, 19px);
+  line-height: 1.45;
   color: var(--accent);
 }
 
 .view-all {
+  grid-column: 1 / -1;
+  grid-row: 2;
   display: flex;
   align-items: center;
   gap: 12px;
-  margin: 0 0 28px;
+  margin: 0;
 }
 
 #view-more {
@@ -317,19 +433,59 @@ function openLink(url) {
 
 .projects-summary {
   display: flex;
-  flex-direction: column;
-  max-width: 1100px;
+  align-items: center;
+  gap: clamp(18px, 2.8vw, 40px);
+  width: max-content;
+  height: 100%;
+  will-change: transform;
+}
+
+.projects-viewport {
+  position: relative;
   width: 100%;
-  margin: 0 auto;
+  min-height: 0;
+  flex: 1;
+  overflow: clip;
+}
+
+#works.is-static .projects-viewport {
+  flex: none;
+  height: auto;
+  overflow: visible;
+}
+
+#works.is-static .projects-summary {
+  flex-direction: column;
+  gap: 0;
+  width: 100%;
+  height: auto;
+  transform: none !important;
+  will-change: auto;
+}
+
+#works.is-static .project-item {
+  flex: none;
+  width: 100%;
+  height: auto;
+  min-height: 0;
+  grid-template-columns: 90px minmax(0, 1fr) 110px;
+  padding: 32px 16px;
+  border-radius: 24px;
 }
 
 .project-item {
   display: grid;
-  grid-template-columns: 90px 1fr 110px;
+  flex: 0 0 min(78vw, 1000px);
+  height: min(50svh, 490px);
+  min-height: 300px;
+  box-sizing: border-box;
+  grid-template-columns: 90px minmax(0, 1fr) 110px;
   align-items: center;
-  gap: 30px;
-  padding: 32px 16px;
-  border-top: 1px solid rgba(220, 255, 150, 0.35);
+  gap: clamp(18px, 3vw, 40px);
+  padding: clamp(28px, 4vw, 56px);
+  border: 1px solid rgba(220, 255, 150, 0.35);
+  border-radius: 32px;
+  background: rgba(98, 105, 237, 0.055);
   transition: background-color 220ms ease;
 }
 
@@ -356,27 +512,28 @@ function openLink(url) {
 .project-info h3 {
   color: var(--accent);
   margin: 0;
-  font-size: 16px;
+  font-size: clamp(22px, 2.8vw, 38px);
+  line-height: 1.12;
   text-align: left;
 }
 
 .project-info p {
   color: var(--accent);
   text-align: left;
-  max-width: 520px;
+  max-width: 48ch;
   margin: 0;
-  font-size: 13px;
-  line-height: 1.4;
+  font-size: clamp(14px, 1.2vw, 18px);
+  line-height: 1.55;
 }
 
 .project-btn {
-  width: 90px;
-  height: 30px;
+  width: 110px;
+  min-height: 42px;
   border: 1px solid rgba(220, 255, 150, 0.5);
   border-radius: 999px;
   background: transparent;
   color: var(--accent);
-  font-size: 12px;
+  font-size: 14px;
   cursor: pointer;
   transition:
     background-color 180ms ease,
@@ -405,8 +562,7 @@ function openLink(url) {
 
 .project-item.featured {
   margin: 0;
-  padding: 32px 16px;
-  border: none;
+  border: 1px solid transparent;
   border-radius: 24px;
   background: var(--accent);
   color: var(--bg);
@@ -431,38 +587,90 @@ function openLink(url) {
   color: var(--bg);
 }
 
-@media (max-width: 640px) {
-  #works {
-    padding: 48px 7%;
-  }
-  .works-hero-p br {
-    display: none;
-  }
-  .project-item {
-    grid-template-columns: 55px minmax(0, 1fr);
-    gap: 14px;
-    padding: 24px 8px;
-  }
-  .project-btn {
-    grid-column: 2;
-  }
-}
-
 @media (max-width: 760px) {
   .works-hero-p br {
     display: none;
   }
-  #works {
-    padding-right: 7%;
-    padding-left: 7%;
+  #works { height: auto; }
+  .works-stage {
+    position: relative;
+    height: auto;
+    min-height: 0;
+    padding: 48px 7%;
+  }
+  .works-intro { display: block; margin-bottom: 24px; }
+  .works-h {
+    font-size: clamp(58px, 12vw, 86px);
+    text-align: right;
   }
   .works-hero-p {
+    width: 100%;
+    margin: 20px 0 24px;
     font-size: 18px;
+    text-align: right;
+  }
+  .view-all { margin-bottom: 24px; }
+  .projects-viewport {
+    flex: none;
+    height: auto;
+    overflow: visible;
+  }
+  .projects-summary {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 0;
+    width: 100%;
+    height: auto;
+    transform: none !important;
+  }
+  .project-item {
+    flex: none;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    grid-template-columns: 55px minmax(0, 1fr);
+    gap: 14px;
+    padding: 24px 8px;
+    border: 0;
+    border-top: 1px solid rgba(220, 255, 150, 0.35);
+    border-radius: 0;
+    background: transparent;
+  }
+  #works.is-static .project-item {
+    grid-template-columns: 55px minmax(0, 1fr);
+    padding: 24px 8px;
+    border-radius: 0;
+  }
+  .project-item:last-child {
+    border-bottom: 1px solid rgba(220, 255, 150, 0.35);
+  }
+  .project-item.featured {
+    padding: 24px 8px;
+    border: 0;
+    border-radius: 16px;
+  }
+  #works.is-static .project-item.featured {
+    padding: 24px 8px;
+    border-radius: 16px;
+  }
+  .project-info h3 { font-size: 16px; }
+  .project-info p { font-size: 13px; }
+  .project-btn {
+    grid-column: 2;
+    width: 90px;
+    min-height: 36px;
   }
 }
 
 @media (max-width: 390px) {
   .project-item {
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 10px;
+    padding-right: 0;
+    padding-left: 0;
+  }
+  #works.is-static .project-item {
     grid-template-columns: 46px minmax(0, 1fr);
     gap: 10px;
     padding-right: 0;

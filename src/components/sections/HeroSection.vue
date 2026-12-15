@@ -18,7 +18,7 @@
         :variants="titleVariants"
         :style="{ x: prefersReducedMotion ? 0 : titleX }"
       >
-        ZAQUE DEV
+        ZAQUE<br class="mobile-break"> DEV
       </motion.h1>
 
       <motion.div
@@ -109,9 +109,9 @@
       </motion.nav>
 
       <motion.a
-        href="#about"
+        href="#about-me"
         id="hero-down"
-        aria-label="Ir para a seção Tech Stack"
+        aria-label="Ir para a seção About Me"
         :variants="arrowVariants"
       >
         <i class="fa-solid fa-circle-arrow-down" aria-hidden="true"></i>
@@ -281,7 +281,7 @@ const arrowVariants = {
   max-width: 100%;
   margin: 0;
   color: var(--text-h);
-  font-size: clamp(100px, 14vw, 184px);
+  font-size: clamp(100px, 18vw, 220px);
   line-height: 0.86;
   letter-spacing: -0.055em;
   text-align: center;
@@ -289,12 +289,16 @@ const arrowVariants = {
   white-space: nowrap;
 }
 
+.mobile-break {
+  display: none;
+}
+
 .cat-stage {
   position: absolute;
   z-index: 2;
   top: clamp(66px, 11vh, 104px);
   left: 50%;
-  width: min(70vw, 84vh, 740px);
+  width: min(80vw, 92vh, 820px);
   aspect-ratio: 1;
   pointer-events: none;
   translate: -50% 0;
@@ -358,7 +362,7 @@ const arrowVariants = {
 
 .social-link {
   display: grid;
-  width: 44px;
+  width: 10px;
   height: 44px;
   flex: 0 0 44px;
   place-items: center;
@@ -396,7 +400,7 @@ const arrowVariants = {
 
 @media (min-width: 1200px) {
   .hero-title {
-    font-size: clamp(110px, 15vw, 198px);
+    font-size: clamp(140px, 20vw, 280px);
   }
 
   .copy-side {
@@ -405,7 +409,7 @@ const arrowVariants = {
 
   .left-text,
   .right-text {
-    font-size: clamp(20px, 1.35vw, 26px);
+    font-size: clamp(24px, 1.75vw, 28px);
     line-height: 1.32;
   }
 
@@ -414,10 +418,10 @@ const arrowVariants = {
   }
 
   .social-link {
-    width: 52px;
-    height: 52px;
-    flex-basis: 52px;
-    font-size: 48px;
+    width: 68px;
+    height: 68px;
+    flex-basis: 68px;
+    font-size: 68px;
   }
 
   #hero-down {
@@ -500,25 +504,33 @@ const arrowVariants = {
 @media (max-width: 640px) {
   .content {
     gap: 14px;
-    padding-top: 20px;
+    padding-top: 0px;
     padding-bottom: 22px;
   }
 
   .hero-title {
     width: 100%;
+    top: clamp(24px, 4vh, 42px);
     box-sizing: border-box;
-    font-size: clamp(48px, 15vw, 90px);
+    font-size: clamp(80px, 26vw, 120px);
     letter-spacing: -0.06em;
   }
 
+  .mobile-break {
+    display: block;
+  }
+
   .cat-stage {
-    width: min(100%, 430px);
+    width: min(120%, 460px);
+    margin-left: clamp(12%, 7vw, 28px);
+    bottom: clamp(42px, 6vh, 72px);
   }
 
   .text-container {
     flex-direction: column;
-    gap: 10px;
-    padding: 0 7%;
+    gap: 22px;
+    margin-top: 0;
+    transform: translateY(-30px);
   }
 
   .copy-side {
@@ -534,7 +546,7 @@ const arrowVariants = {
 
   .left-text,
   .right-text {
-    font-size: 16px;
+    font-size: 18px;
   }
 
   .social-links {
