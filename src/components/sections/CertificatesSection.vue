@@ -1,7 +1,14 @@
 <template>
-  <section id="certific">
-    <div class="certific-intro">
-      <h1 class="certific-h">certificates</h1>
+  <section ref="certificatesRef" id="certific">
+    <motion.div
+      class="certific-intro"
+      :style="{ x: prefersReducedMotion ? 0 : introX }"
+      :variants="introVariants"
+      :initial="initialVariant"
+      :whileInView="prefersReducedMotion ? false : 'visible'"
+      :inViewOptions="{ once: true, amount: 0.2 }"
+    >
+      <h2 class="certific-h">certificates</h2>
       <p class="certific-p">
         These are some of the certificates I've earned through online courses
         and<br />
@@ -9,13 +16,18 @@
         learning<br />
         and my dedication to improving my skills.
       </p>
-    </div>
+    </motion.div>
 
-    <button
+    <motion.button
       class="certificate-featured"
       type="button"
+      :style="{ y: prefersReducedMotion ? 0 : featuredY }"
+      :variants="featuredVariants"
+      :initial="initialVariant"
+      :whileInView="prefersReducedMotion ? false : 'visible'"
+      :inViewOptions="{ once: true, amount: 0.18 }"
       :aria-label="`Ampliar ${certificates[selectedCertificateIndex].alt}`"
-      @click="isCertificateOpen = true"
+      @click="openCertificate"
     >
       <img
         :src="certificates[selectedCertificateIndex].image"
@@ -23,22 +35,33 @@
         :width="certificates[selectedCertificateIndex].width"
         :height="certificates[selectedCertificateIndex].height"
       />
-    </button>
+    </motion.button>
 
     <div class="certific-content">
-      <div id="certific-imgs" role="group" aria-label="Todos os certificados">
-        <button
+      <motion.div
+        id="certific-imgs"
+        role="group"
+        aria-label="Todos os certificados"
+        :style="{ x: prefersReducedMotion ? 0 : thumbnailsX }"
+      >
+        <motion.button
           v-for="item in certificateCards"
           :key="item.index"
           class="certificate-card"
           :class="{ 'is-selected': item.index === selectedCertificateIndex }"
           type="button"
+          :aria-pressed="item.index === selectedCertificateIndex"
           :aria-label="`Mostrar ${item.certificate.alt} em destaque`"
+          :variants="thumbnailVariants"
+          :custom="item.index"
+          :initial="initialVariant"
+          :whileInView="prefersReducedMotion ? false : 'visible'"
+          :inViewOptions="{ once: true, amount: 0.22 }"
           @click="selectedCertificateIndex = item.index"
         >
           <img :src="item.certificate.image" :alt="item.certificate.alt" />
-        </button>
-      </div>
+        </motion.button>
+      </motion.div>
       <p class="certificate-count" aria-live="polite">
         {{ selectedCertificateIndex + 1 }} / {{ certificates.length }}
       </p>
@@ -50,15 +73,17 @@
       role="dialog"
       aria-modal="true"
       :aria-label="certificates[selectedCertificateIndex].alt"
-      @click.self="isCertificateOpen = false"
-      @keydown.esc.window="isCertificateOpen = false"
+      @click.self="closeCertificate"
+      @keydown.esc.window="closeCertificate"
+      @keydown.tab.prevent="focusCloseButton"
       tabindex="-1"
     >
       <button
         class="certificate-close"
         type="button"
+        ref="certificateCloseButton"
         aria-label="Fechar certificado"
-        @click="isCertificateOpen = false"
+        @click="closeCertificate"
       >
         <i class="fa-solid fa-xmark" aria-hidden="true"></i>
       </button>
@@ -71,7 +96,14 @@
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { computed, nextTick, ref } from "vue";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion-v";
 import mimoHtml from "../../assets/certs/mimohtml.png";
 import mimoCss from "../../assets/certs/mimocss.png";
 import obli25 from "../../assets/certs/eng25.png";
@@ -92,20 +124,95 @@ const certificateCards = certificates.map((certificate, index) => ({
 
 const selectedCertificateIndex = ref(Math.floor(certificates.length / 2));
 const isCertificateOpen = ref(false);
+const certificateCloseButton = ref(null);
+const previousFocus = ref(null);
+const certificatesRef = ref(null);
+const prefersReducedMotion = useReducedMotion();
+const initialVariant = computed(() =>
+  prefersReducedMotion.value ? "visible" : "hidden",
+);
+
+const { scrollYProgress } = useScroll({
+  target: certificatesRef,
+  offset: ["start end", "end start"],
+});
+const easedProgress = useSpring(scrollYProgress, {
+  stiffness: 78,
+  damping: 25,
+  restDelta: 0.001,
+});
+const introX = useTransform(easedProgress, [0, 1], [-22, 22]);
+const featuredY = useTransform(easedProgress, [0, 1], [36, -36]);
+const thumbnailsX = useTransform(easedProgress, [0, 1], [18, -18]);
+
+const introVariants = {
+  hidden: { opacity: 0, y: 24, clipPath: "inset(0 12% 0 0)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    clipPath: "inset(0 0% 0 0)",
+    transition: { duration: 0.72, ease: [0.22, 0.61, 0.36, 1] },
+  },
+};
+
+const featuredVariants = {
+  hidden: {
+    opacity: 0,
+    scale: 0.94,
+    clipPath: "inset(14% 12% 0% 12% round 36px)",
+  },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    clipPath: "inset(0% 0% 0% 0% round 0px)",
+    transition: { duration: 0.88, ease: [0.22, 0.61, 0.36, 1] },
+  },
+};
+
+const thumbnailVariants = {
+  hidden: (index) => ({ opacity: 0, y: 24, scale: 0.92 }),
+  visible: (index) => ({
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.52,
+      delay: index * 0.07,
+      ease: [0.22, 0.61, 0.36, 1],
+    },
+  }),
+};
+
+async function openCertificate() {
+  previousFocus.value = document.activeElement;
+  isCertificateOpen.value = true;
+  await nextTick();
+  certificateCloseButton.value?.focus();
+}
+
+function closeCertificate() {
+  isCertificateOpen.value = false;
+  nextTick(() => previousFocus.value?.focus());
+}
+
+function focusCloseButton() {
+  certificateCloseButton.value?.focus();
+}
 </script>
 
 <style scoped>
 #certific {
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
   box-sizing: border-box;
-  padding: 42px 0 72px;
+  padding: 42px 0 48px;
   background-color: var(--bg);
 }
 
 .certific-intro {
   width: min(1000px, 82%);
-  margin: 0 auto 28px;
+  margin: 0 auto 24px;
 }
 
 .certificate-featured {
@@ -118,6 +225,12 @@ const isCertificateOpen = ref(false);
   border: 0;
   background: var(--bg);
   cursor: zoom-in;
+}
+
+.certificate-featured:focus-visible,
+.certificate-close:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 5px;
 }
 
 .certificate-featured img {
@@ -154,7 +267,9 @@ const isCertificateOpen = ref(false);
   border-radius: clamp(26px, 5vw, 40px);
   background: var(--accent);
   cursor: pointer;
-  transition: transform 250ms ease;
+  transition:
+    transform 250ms ease,
+    opacity 250ms ease;
   opacity: 0.78;
 }
 
@@ -203,7 +318,14 @@ const isCertificateOpen = ref(false);
   margin: 0;
   font-size: 18px;
   text-align: left;
-  margin-bottom: 80px;
+  margin-bottom: 24px;
+}
+
+@media (min-width: 641px) and (max-width: 1024px) {
+  #certific-imgs {
+    width: calc(100% - 32px);
+    margin-inline: auto;
+  }
 }
 
 .certificate-lightbox {
@@ -242,6 +364,10 @@ const isCertificateOpen = ref(false);
 }
 
 @media (max-width: 640px) {
+  .certific-h {
+    font-size: clamp(40px, 13vw, 96px);
+  }
+
   #certific {
         padding: 32px 0 44px;
   }
@@ -290,6 +416,16 @@ const isCertificateOpen = ref(false);
 @media (max-width: 640px) {
   .certificate-featured {
         padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .certificate-card {
+    transition: none;
+  }
+
+  .certificate-card:hover {
+    transform: none;
   }
 }
 </style>

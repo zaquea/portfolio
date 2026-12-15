@@ -1,35 +1,75 @@
 <template>
-  <div class="accent" @mousemove="handleMouseMove">
-    <div class="content">
-      <h1 class="hero-title">ZAQUE DEV</h1>
-      <img
-        class="cat-top"
-        :style="{
-          transform: `translateX(-50%) translate(${mouseX}px, ${mouseY}px)`,
-        }"
-        src="../../assets/cat.png"
-        alt="Hero Image"
-      />
-      <div class="text-container">
-        <p class="left-text">
-          Hi, I'm Zaque. <br />
-          Linux System Administrator
-        </p>
-        <p class="right-text">
-          Focused on cloud security, <br />
-          with front-end development as <br />
-          a complementary skill.
-        </p>
-      </div>
-      <a
-        href="#about"
-        id="hero-down"
-        aria-label="Ir para a seção Tech Stack"
+  <section
+    ref="heroRef"
+    class="accent"
+    aria-labelledby="hero-title"
+    @pointermove="handleCatPointerMove"
+    @pointerleave="resetCatPointer"
+  >
+    <motion.div
+      class="content"
+      :variants="heroSequence"
+      :initial="initialVariant"
+      animate="visible"
+    >
+      <motion.h1
+        id="hero-title"
+        class="hero-title"
+        :variants="titleVariants"
+        :style="{ x: prefersReducedMotion ? 0 : titleX }"
       >
-        <i class="fa-solid fa-circle-arrow-down" aria-hidden="true"></i>
-      </a>
+        ZAQUE DEV
+      </motion.h1>
 
-      <nav class="social-links" aria-label="Redes sociais">
+      <motion.div
+        class="cat-stage"
+        :variants="catVariants"
+        :style="{
+          x: prefersReducedMotion ? 0 : catPointerX,
+          y: prefersReducedMotion ? 0 : catPointerY,
+        }"
+      >
+        <motion.img
+          class="cat-top"
+          :src="catImage"
+          alt="A cat jumping"
+          :style="{
+            y: prefersReducedMotion ? 0 : catY,
+            scale: prefersReducedMotion ? 1 : catScale,
+          }"
+        />
+      </motion.div>
+
+      <div class="text-container">
+        <motion.div
+          class="copy-side left-copy"
+          :variants="copyVariants"
+          :style="{ x: prefersReducedMotion ? 0 : leftCopyX }"
+        >
+          <p class="left-text">
+            Hi, I'm Zaque.<br />
+            Linux System Administrator
+          </p>
+        </motion.div>
+
+        <motion.div
+          class="copy-side right-copy"
+          :variants="copyVariants"
+          :style="{ x: prefersReducedMotion ? 0 : rightCopyX }"
+        >
+          <p class="right-text">
+            Focused on cloud security,<br />
+            with front-end development as<br />
+            a complementary skill.
+          </p>
+        </motion.div>
+      </div>
+
+      <motion.nav
+        class="social-links"
+        aria-label="Redes sociais"
+        :variants="socialVariants"
+      >
         <a
           class="social-link"
           href="https://github.com/zaquea"
@@ -66,25 +106,148 @@
         >
           <i class="fa-brands fa-square-x-twitter" aria-hidden="true"></i>
         </a>
-      </nav>
-    </div>
-  </div>
+      </motion.nav>
+
+      <motion.a
+        href="#about"
+        id="hero-down"
+        aria-label="Ir para a seção Tech Stack"
+        :variants="arrowVariants"
+      >
+        <i class="fa-solid fa-circle-arrow-down" aria-hidden="true"></i>
+      </motion.a>
+    </motion.div>
+
+  </section>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import {
+  motion,
+  stagger,
+  useReducedMotion,
+  useMotionValue,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion-v";
+import catImage from "../../assets/cat.png";
 
-console.log("Hello, world!");
+const heroRef = ref(null);
+const prefersReducedMotion = useReducedMotion();
+const initialVariant = computed(() =>
+  prefersReducedMotion.value ? "visible" : "hidden",
+);
 
-const mouseX = ref(0);
-const mouseY = ref(0);
+const { scrollYProgress } = useScroll({
+  target: heroRef,
+  offset: ["start start", "end start"],
+});
+const easedProgress = useSpring(scrollYProgress, {
+  stiffness: 90,
+  damping: 26,
+  restDelta: 0.001,
+});
 
-const handleMouseMove = (event) => {
-  const centerX = window.innerWidth / 2;
-  const centerY = window.innerHeight / 2;
+const catY = useTransform(easedProgress, [0, 1], [0, 42]);
+const catScale = useTransform(easedProgress, [0, 1], [1, 0.94]);
+const titleX = useTransform(easedProgress, [0, 1], [0, -16]);
+const leftCopyX = useTransform(easedProgress, [0, 1], [-20, 20]);
+const rightCopyX = useTransform(easedProgress, [0, 1], [20, -20]);
+const catPointerTargetX = useMotionValue(0);
+const catPointerTargetY = useMotionValue(0);
+const pointerSpring = { stiffness: 180, damping: 26, mass: 0.45 };
+const catPointerX = useSpring(catPointerTargetX, pointerSpring);
+const catPointerY = useSpring(catPointerTargetY, pointerSpring);
 
-  mouseX.value = ((event.clientX - centerX) / centerX) * 30;
-  mouseY.value = ((event.clientY - centerY) / centerY) * 15;
+function handleCatPointerMove(event) {
+  if (
+    prefersReducedMotion.value ||
+    (event.pointerType !== "mouse" && event.pointerType !== "pen")
+  ) {
+    return;
+  }
+
+  const bounds = heroRef.value?.getBoundingClientRect();
+  if (!bounds) return;
+
+  const pointerX = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
+  const pointerY = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
+  const maxX = Math.min(42, bounds.width * 0.025);
+  const maxY = Math.min(24, bounds.height * 0.025);
+
+  catPointerTargetX.set(Math.max(-1, Math.min(1, pointerX)) * maxX);
+  catPointerTargetY.set(Math.max(-1, Math.min(1, pointerY)) * maxY);
+}
+
+function resetCatPointer() {
+  catPointerTargetX.set(0);
+  catPointerTargetY.set(0);
+}
+
+const heroSequence = {
+  hidden: { opacity: 1 },
+  visible: {
+    opacity: 1,
+    transition: { delayChildren: stagger(0.12) },
+  },
+};
+
+const titleVariants = {
+  hidden: { opacity: 0, y: 24, clipPath: "inset(0 100% 0 0)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    clipPath: "inset(0 0% 0 0)",
+    transition: { duration: 0.72, ease: [0.22, 0.61, 0.36, 1] },
+  },
+};
+
+const catVariants = {
+  hidden: {
+    opacity: 0,
+    scale: 0.76,
+    clipPath: "inset(0 48% 0 48% round 28px)",
+  },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    clipPath: "inset(0 0% 0 0% round 0px)",
+    transition: {
+      duration: 0.88,
+      ease: [0.22, 0.61, 0.36, 1],
+      opacity: { duration: 0.42 },
+    },
+  },
+};
+
+const copyVariants = {
+  hidden: { opacity: 0, y: 18 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.6, ease: [0.22, 0.61, 0.36, 1] },
+  },
+};
+
+const socialVariants = {
+  hidden: { opacity: 0, y: 16 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: "easeOut" },
+  },
+};
+
+const arrowVariants = {
+  hidden: { opacity: 0, rotate: -35, scale: 0.82 },
+  visible: {
+    opacity: 1,
+    rotate: 0,
+    scale: 1,
+    transition: { type: "spring", stiffness: 180, damping: 18 },
+  },
 };
 </script>
 
@@ -92,92 +255,105 @@ const handleMouseMove = (event) => {
 .accent {
   position: relative;
   display: flex;
-  background-color: var(--accent);
   width: 100%;
-  height: 550px;
-  border-radius: 50px;
-  overflow: visible;
+  min-height: calc(100vh - 14px);
+  min-height: calc(100svh - 14px);
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: clamp(28px, 4vw, 50px);
+  background:
+    radial-gradient(circle at 50% 46%, color-mix(in srgb, var(--accent) 92%, white 8%), transparent 58%),
+    var(--accent);
 }
 
 .content {
   position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   width: 100%;
-}
-
-.cat-top {
-  position: absolute;
-  top: 25px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 600px;
-  height: 600px;
-  object-fit: cover;
-  transition: transform 0.1s linear;
-  z-index: 1;
+  min-height: inherit;
 }
 
 .hero-title {
-  position: relative;
-  z-index: 0;
-  width: 100%;
+  position: absolute;
+  z-index: 1;
+  top: clamp(18px, 3.5vh, 38px);
+  left: 50%;
+  width: max-content;
+  max-width: 100%;
+  margin: 0;
   color: var(--text-h);
-  font-size: 180px;
+  font-size: clamp(100px, 14vw, 184px);
+  line-height: 0.86;
+  letter-spacing: -0.055em;
   text-align: center;
-  margin-top: 7px;
+  translate: -50% 0;
+  white-space: nowrap;
+}
+
+.cat-stage {
+  position: absolute;
+  z-index: 2;
+  top: clamp(66px, 11vh, 104px);
+  left: 50%;
+  width: min(70vw, 84vh, 740px);
+  aspect-ratio: 1;
+  pointer-events: none;
+  translate: -50% 0;
+}
+
+.cat-top {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .text-container {
-  position: relative;
-  z-index: 1;
+  position: absolute;
+  z-index: 3;
+  top: 50%;
+  right: 0;
+  left: 0;
   display: flex;
   justify-content: space-between;
-  width: 100%;
-  padding: 0 40px;
+  align-items: center;
   box-sizing: border-box;
-  margin-top: 20px;
+  padding: 0 clamp(24px, 3.8vw, 52px);
+  pointer-events: none;
+}
+
+.copy-side {
+  width: clamp(170px, 22vw, 280px);
+}
+
+.left-text,
+.right-text {
+  margin: 0;
+  color: var(--text-h);
+  font-size: clamp(16px, 1.4vw, 19px);
+  line-height: 1.35;
 }
 
 .left-text {
-  margin-top: 20px;
   text-align: left;
 }
 
-.right-text {
-  margin-top: 140px;
+.right-copy {
   text-align: right;
 }
 
-#hero-down {
-  position: absolute;
-  bottom: 24px;
-  left: 95%;
-  transform: translateX(-50%);
-  z-index: 2;
-  display: grid;
-  width: 44px;
-  height: 44px;
-  place-items: center;
-  font-size: 40px;
-  color: var(--text-h);
-  text-decoration: none;
-}
-
-#hero-down:focus-visible {
-  outline: 2px solid currentColor;
-  outline-offset: 3px;
+.right-text {
+  text-align: right;
 }
 
 .social-links {
   position: absolute;
-  bottom: 170px;
-  left: 30px;
-  z-index: 2;
+  z-index: 4;
+  bottom: clamp(24px, 4vh, 40px);
+  left: clamp(24px, 3.8vw, 52px);
   display: flex;
+  width: max-content;
   align-items: center;
-  gap: 2px;
+  gap: 6px;
 }
 
 .social-link {
@@ -186,12 +362,11 @@ const handleMouseMove = (event) => {
   height: 44px;
   flex: 0 0 44px;
   place-items: center;
-  font-size: 40px;
   color: var(--text-h);
+  font-size: 40px;
   line-height: 1;
   text-decoration: none;
-  transition: transform 0.3s ease;
-  cursor: pointer;
+  transition: transform 220ms ease;
 }
 
 .social-link:hover,
@@ -199,147 +374,221 @@ const handleMouseMove = (event) => {
   transform: translateY(-5px);
 }
 
-.social-link:focus-visible {
+.social-link:focus-visible,
+#hero-down:focus-visible {
   outline: 2px solid currentColor;
-  outline-offset: 3px;
+  outline-offset: 4px;
 }
 
-nav {
-  width: 100%;
-}
-
-a {
+#hero-down {
+  position: absolute;
+  z-index: 4;
+  right: clamp(24px, 3.8vw, 52px);
+  bottom: clamp(24px, 4vh, 40px);
+  display: grid;
+  width: 44px;
+  height: 44px;
+  place-items: center;
+  color: var(--text-h);
+  font-size: 40px;
   text-decoration: none;
-  color: var(--accent);
+}
+
+@media (min-width: 1200px) {
+  .hero-title {
+    font-size: clamp(110px, 15vw, 198px);
+  }
+
+  .copy-side {
+    width: clamp(300px, 22vw, 420px);
+  }
+
+  .left-text,
+  .right-text {
+    font-size: clamp(20px, 1.35vw, 26px);
+    line-height: 1.32;
+  }
+
+  .social-links {
+    gap: 8px;
+  }
+
+  .social-link {
+    width: 52px;
+    height: 52px;
+    flex-basis: 52px;
+    font-size: 48px;
+  }
+
+  #hero-down {
+    width: 52px;
+    height: 52px;
+    font-size: 48px;
+  }
 }
 
 @media (max-width: 900px) {
   .accent {
-        height: auto;
-        border-radius: clamp(24px, 5vw, 40px);
+    min-height: calc(100vh - 14px);
+    min-height: calc(100svh - 14px);
   }
-  .content {
-        min-height: clamp(520px, 66vw, 600px);
-  }
-  .hero-title {
-        margin: 50px 0 0;
-        font-size: clamp(76px, 15vw, 140px);
-  }
-  .cat-top {
-        top: clamp(48px, 8vw, 82px);
-        width: min(65vw, 500px);
-        height: auto;
-  }
-  .text-container {
-        margin-top: auto;
-        padding: 0 clamp(28px, 5vw, 56px) 82px;
-        gap: 24px;
-  }
-  .left-text,
-  .right-text {
-        max-width: 42%;
-        margin-top: 0;
-        font-size: clamp(16px, 2vw, 18px);
-  }
-  #hero-down {
-        right: clamp(28px, 5vw, 56px);
-        bottom: 26px;
-        left: auto;
-        transform: none;
-        font-size: 36px;
-  }
-  .social-links {
-        bottom: 28px;
-        left: clamp(28px, 5vw, 56px);
-  }
-  .social-link {
-        width: 40px;
-        height: 40px;
-        flex-basis: 40px;
-        font-size: 32px;
-  }
-}
 
-@media (max-width: 760px) {
   .content {
-        min-height: clamp(640px, 95vw, 740px);
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    gap: clamp(14px, 2.5vh, 26px);
+    box-sizing: border-box;
+    padding: clamp(22px, 3vh, 32px) 0 24px;
   }
+
   .hero-title {
-        font-size: clamp(68px, 15vw, 112px);
+    position: relative;
+    top: auto;
+    left: auto;
+    grid-row: 1;
+    width: 100%;
+    margin: 0;
+    font-size: clamp(72px, 12.6vw, 122px);
+    translate: none;
   }
-  .cat-top {
-        top: clamp(52px, 8vw, 66px);
-        width: min(72vw, 460px);
+
+  .cat-stage {
+    position: relative;
+    top: auto;
+    left: auto;
+    grid-row: 2;
+    align-self: center;
+    justify-self: center;
+    width: min(82vw, 58vh, 580px);
+    translate: none;
   }
+
   .text-container {
-        flex-direction: column;
-        align-items: flex-start;
-        gap: 12px;
-        padding: 0 7% 88px;
+    position: relative;
+    top: auto;
+    right: auto;
+    left: auto;
+    grid-row: 3;
+    gap: 24px;
+    align-items: start;
+    padding: 0 clamp(26px, 7vw, 56px);
   }
-  .left-text,
-  .right-text {
-        width: 100%;
-        max-width: 36rem;
-        text-align: left;
+
+  .copy-side {
+    width: 42%;
+  }
+
+  .right-copy {
+    margin-left: auto;
+  }
+
+  .social-links {
+    position: relative;
+    bottom: auto;
+    left: auto;
+    grid-row: 4;
+    align-self: end;
+    margin-left: clamp(26px, 7vw, 56px);
+  }
+
+  #hero-down {
+    right: clamp(26px, 7vw, 56px);
+    bottom: 24px;
   }
 }
 
 @media (max-width: 640px) {
   .content {
-        min-height: clamp(620px, 125vw, 760px);
+    gap: 14px;
+    padding-top: 20px;
+    padding-bottom: 22px;
   }
+
   .hero-title {
-        font-size: clamp(90px, 16.8vw, 100px);
+    width: 100%;
+    box-sizing: border-box;
+    font-size: clamp(48px, 15vw, 90px);
+    letter-spacing: -0.06em;
   }
-  .cat-top {
-        top: clamp(58px, 16vw, 76px);
-        width: min(80vw, 400px);
+
+  .cat-stage {
+    width: min(100%, 430px);
   }
+
   .text-container {
-        padding: 0 7% 86px;
+    flex-direction: column;
+    gap: 10px;
+    padding: 0 7%;
   }
+
+  .copy-side {
+    width: 100%;
+    max-width: 34rem;
+  }
+
+  .right-copy {
+    align-self: flex-end;
+    width: 86%;
+    margin-right: clamp(18px, 5vw, 24px);
+  }
+
   .left-text,
   .right-text {
-        font-size: 16px;
+    font-size: 16px;
   }
-  .social-links {
-        bottom: 24px;
-        left: 7%;
-        gap: 6px;
-  }
-  .social-link {
-        width: 38px;
-        height: 38px;
-        flex-basis: 38px;
-        font-size: 34px;
-  }
-  #hero-down {
-        right: 7%;
-        bottom: 22px;
-        font-size: 32px;
-  }
-}
 
-@media (max-width: 390px) {
-  .hero-title {
-        font-size: clamp(82px, 18vw, 96px);
+  .social-links {
+    gap: 6px;
+    margin-left: 7%;
   }
-  .cat-top {
-        width: min(90vw, 500px);
+
+  .social-link {
+    width: 38px;
+    height: 38px;
+    flex-basis: 38px;
+    font-size: 34px;
+  }
+
+  #hero-down {
+    right: 7%;
+    bottom: 22px;
+    width: 40px;
+    height: 40px;
+    font-size: 34px;
   }
 }
 
 @media (max-height: 500px) and (orientation: landscape) and (max-width: 900px) {
+  .accent {
+    min-height: max(440px, calc(100svh - 14px));
+  }
+
   .content {
-        min-height: max(420px, 100svh);
+    grid-template-rows: auto minmax(200px, 1fr) auto;
+    gap: 12px;
   }
+
   .hero-title {
-        font-size: clamp(54px, 11vw, 100px);
+    font-size: clamp(56px, 11vw, 96px);
   }
-  .cat-top {
-        top: 46px;
-        width: min(48vw, 340px);
+
+  .cat-stage {
+    width: min(48vw, 45vh, 320px);
+  }
+
+  .social-links {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .social-link {
+    transition: none;
+  }
+
+  .social-link:hover,
+  .social-link:focus-visible {
+    transform: none;
   }
 }
 </style>

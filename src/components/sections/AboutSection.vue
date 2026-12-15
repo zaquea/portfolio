@@ -1,5 +1,6 @@
 <template>
   <section
+    ref="aboutRef"
     id="about-me"
     class="about-me-section"
     aria-labelledby="about-me-title"
@@ -12,9 +13,18 @@
         <li><a href="#contact">Contact</a></li>
       </ul>
     </nav>
-    <div class="about-me-layout">
-      <div class="about-copy">
-        <div class="about-heading-wrap">
+    <motion.div
+      class="about-me-layout"
+      :variants="sectionVariants"
+      :initial="initialVariant"
+      :whileInView="prefersReducedMotion ? false : 'visible'"
+      :inViewOptions="{ once: true, amount: 0.2 }"
+    >
+      <motion.div
+        class="about-copy"
+        :style="{ x: prefersReducedMotion ? 0 : copyX }"
+      >
+        <motion.div class="about-heading-wrap" :variants="headingVariants">
           <h2 id="about-me-title" class="about-title">
             <span>about</span>
             <span>me</span>
@@ -28,21 +38,22 @@
             <path d="M65 5C58 35 48 54 16 75" />
             <path d="m17 58-2 18 18-2" />
           </svg>
-        </div>
+        </motion.div>
 
-        <div class="about-role">
+        <motion.div class="about-role" :variants="roleVariants">
           <p>Linux System Administrator</p>
           <span aria-hidden="true"></span>
-        </div>
+        </motion.div>
 
-        <p class="about-description">
+        <motion.p class="about-description" :variants="descriptionVariants">
           I’m focused on cloud security and reliable Linux systems. I also work
           in front-end development, bringing a systems perspective to clear,
           dependable user experiences.
-        </p>
+        </motion.p>
 
-        <a
+        <motion.a
           class="about-cta"
+          :variants="ctaVariants"
           href="mailto:alencarisaque@proton.me"
           target="_blank"
           rel="noopener noreferrer"
@@ -52,26 +63,125 @@
           <span class="about-cta-icon" aria-hidden="true">
             <i class="fa-solid fa-arrow-right"></i>
           </span>
-        </a>
-      </div>
+        </motion.a>
+      </motion.div>
 
-      <div class="about-visual">
-        <div class="about-portrait-frame">
-          <img
-            src="../../assets/cat-me.jpg"
+      <motion.div
+        class="about-visual"
+        :style="{
+          y: prefersReducedMotion ? 0 : portraitY,
+          scale: prefersReducedMotion ? 1 : portraitScale,
+        }"
+      >
+        <motion.div
+          class="about-portrait-frame"
+          :variants="portraitVariants"
+        >
+          <motion.img
+            :src="portraitImage"
             alt="An orange kitten relaxing on a sofa"
             loading="lazy"
           />
-        </div>
-      </div>
-    </div>
+        </motion.div>
+      </motion.div>
+    </motion.div>
   </section>
 </template>
+
+<script setup>
+import { computed, ref } from "vue";
+import {
+  motion,
+  stagger,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion-v";
+import portraitImage from "../../assets/cat-me.jpg";
+
+const aboutRef = ref(null);
+const prefersReducedMotion = useReducedMotion();
+const initialVariant = computed(() =>
+  prefersReducedMotion.value ? "visible" : "hidden",
+);
+
+const { scrollYProgress } = useScroll({
+  target: aboutRef,
+  offset: ["start end", "end start"],
+});
+const easedProgress = useSpring(scrollYProgress, {
+  stiffness: 80,
+  damping: 26,
+  restDelta: 0.001,
+});
+const copyX = useTransform(easedProgress, [0, 1], [-22, 22]);
+const portraitY = useTransform(easedProgress, [0, 1], [38, -38]);
+const portraitScale = useTransform(easedProgress, [0, 0.5, 1], [0.96, 1, 0.97]);
+
+const sectionVariants = {
+  hidden: { opacity: 1 },
+  visible: {
+    opacity: 1,
+    transition: { delayChildren: stagger(0.12) },
+  },
+};
+
+const headingVariants = {
+  hidden: { opacity: 0, x: -30, clipPath: "inset(0 0 0 18%)" },
+  visible: {
+    opacity: 1,
+    x: 0,
+    clipPath: "inset(0 0 0 0%)",
+    transition: { duration: 0.7, ease: [0.22, 0.61, 0.36, 1] },
+  },
+};
+
+const roleVariants = {
+  hidden: { opacity: 0, x: -18 },
+  visible: {
+    opacity: 1,
+    x: 0,
+    transition: { duration: 0.58, ease: "easeOut" },
+  },
+};
+
+const descriptionVariants = {
+  hidden: { opacity: 0, y: 18 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.62, ease: [0.22, 0.61, 0.36, 1] },
+  },
+};
+
+const ctaVariants = {
+  hidden: { opacity: 0, scale: 0.94 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: { type: "spring", stiffness: 160, damping: 18 },
+  },
+};
+
+const portraitVariants = {
+  hidden: { opacity: 0, clipPath: "inset(0 0 45% 0 round 48%)" },
+  visible: {
+    opacity: 1,
+    clipPath: "inset(0 0 0% 0 round 0%)",
+    transition: { duration: 0.9, ease: [0.22, 0.61, 0.36, 1] },
+  },
+};
+</script>
 
 <style scoped>
 .about-me-section {
   width: 100%;
   box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
   padding: clamp(64px, 8vw, 112px) 8%;
   background: var(--bg);
   color: var(--accent);
@@ -79,7 +189,7 @@
 
 .sections-nav {
   width: min(100%, 1320px);
-  margin: 0 auto 32px;
+  margin: 0 auto clamp(16px, 2.5vh, 24px);
 }
 
 .nav-links {
@@ -131,6 +241,7 @@
   gap: clamp(40px, 6vw, 96px);
   width: min(100%, 1320px);
   margin: 0 auto;
+  flex: 1;
 }
 
 .about-copy {
@@ -141,7 +252,7 @@
 
 .about-heading-wrap {
   position: relative;
-  margin: 28px 0 22px;
+  margin: 8px 0 22px;
 }
 
 .about-title {
@@ -327,6 +438,10 @@
     width: min(100%, 460px);
     justify-self: center;
   }
+
+  .nav-links {
+    gap: 10px 12px;
+  }
 }
 
 @media (max-width: 390px) {
@@ -355,6 +470,11 @@
   .about-cta,
   .about-cta-icon {
     transition: none;
+  }
+
+  .nav-links a:hover,
+  .nav-links a:focus-visible {
+    transform: none;
   }
 }
 </style>

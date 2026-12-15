@@ -1,7 +1,14 @@
 <template>
-  <section id="about">
-    <div class="about-heading-row">
-      <h1 class="about-h">tech stack</h1>
+  <section ref="sectionRef" id="about">
+    <motion.div
+      class="about-heading-row"
+      :style="{ x: prefersReducedMotion ? 0 : headingX }"
+      :variants="headingVariants"
+      :initial="initialVariant"
+      :whileInView="prefersReducedMotion ? false : 'visible'"
+      :inViewOptions="{ once: true, amount: 0.2 }"
+    >
+      <h2 class="about-h">tech stack</h2>
       <div class="more">
         <a id="learn-more" href="#works">Learn More</a>
         <a
@@ -16,15 +23,28 @@
           ></i>
         </a>
       </div>
-    </div>
-    <p class="about-p">
+    </motion.div>
+    <motion.p
+      class="about-p"
+      :style="{ x: prefersReducedMotion ? 0 : copyX }"
+      :variants="copyVariants"
+      :initial="initialVariant"
+      :whileInView="prefersReducedMotion ? false : 'visible'"
+      :inViewOptions="{ once: true, amount: 0.2 }"
+    >
       To me, technology is all about finding the best way <br />
       to solve real problems and create great user experiences. <br />
       Over the years, I’ve built a toolkit of tools and frameworks <br />
       I trust to bring ideas to life smoothly and efficiently. <br />
       Here’s what I work with most often:
-    </p>
-    <div class="tech-gallery">
+    </motion.p>
+    <motion.div
+      class="tech-gallery"
+      :variants="galleryVariants"
+      :initial="initialVariant"
+      :whileInView="prefersReducedMotion ? false : 'visible'"
+      :inViewOptions="{ once: true, amount: 0.2 }"
+    >
       <button
         class="about-btn-1"
         aria-label="Imagem anterior"
@@ -37,7 +57,13 @@
         ></i>
       </button>
 
-      <div class="tech-image-stage">
+      <motion.div
+        class="tech-image-stage"
+        :style="{
+          y: prefersReducedMotion ? 0 : galleryY,
+          scale: prefersReducedMotion ? 1 : galleryScale,
+        }"
+      >
         <Transition name="fade">
           <img
             class="about-images"
@@ -47,7 +73,7 @@
             alt="Ilustração da stack tecnológica"
           />
         </Transition>
-      </div>
+      </motion.div>
 
       <button
         class="about-btn-2"
@@ -60,12 +86,19 @@
           aria-hidden="true"
         ></i>
       </button>
-    </div>
+    </motion.div>
   </section>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion-v";
 import img1 from "../../assets/1-removebg-preview.png";
 import img2 from "../../assets/2-removebg-preview.png";
 import img3 from "../../assets/3-removebg-preview.png";
@@ -79,6 +112,53 @@ import img10 from "../../assets/10-removebg-preview.png";
 
 const images = [img1, img2, img3, img4, img5, img6, img7, img8, img9, img10];
 const selectedIndex = ref(0);
+const sectionRef = ref(null);
+const prefersReducedMotion = useReducedMotion();
+const initialVariant = computed(() =>
+  prefersReducedMotion.value ? "visible" : "hidden",
+);
+
+const { scrollYProgress } = useScroll({
+  target: sectionRef,
+  offset: ["start end", "end start"],
+});
+const easedProgress = useSpring(scrollYProgress, {
+  stiffness: 78,
+  damping: 25,
+  restDelta: 0.001,
+});
+const headingX = useTransform(easedProgress, [0, 1], [-22, 22]);
+const copyX = useTransform(easedProgress, [0, 1], [20, -20]);
+const galleryY = useTransform(easedProgress, [0, 1], [44, -44]);
+const galleryScale = useTransform(easedProgress, [0, 0.5, 1], [0.94, 1, 0.96]);
+
+const headingVariants = {
+  hidden: { opacity: 0, y: 24, clipPath: "inset(0 0 0 16%)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    clipPath: "inset(0 0 0 0%)",
+    transition: { duration: 0.7, ease: [0.22, 0.61, 0.36, 1] },
+  },
+};
+
+const copyVariants = {
+  hidden: { opacity: 0, y: 18 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.62, ease: "easeOut", delay: 0.08 },
+  },
+};
+
+const galleryVariants = {
+  hidden: { opacity: 0, clipPath: "inset(8% 0 8% round 48%)" },
+  visible: {
+    opacity: 1,
+    clipPath: "inset(0% 0 0% round 0%)",
+    transition: { duration: 0.85, ease: [0.22, 0.61, 0.36, 1] },
+  },
+};
 
 function nextImage() {
   selectedIndex.value++;
@@ -101,12 +181,13 @@ function prevImage() {
 #about {
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
   box-sizing: border-box;
   background-color: var(--bg);
   display: flex;
   flex-direction: column;
   gap: 32px;
-  margin-top: 50px;
+  margin-top: 28px;
   padding: 42px 8% 56px;
 }
 
@@ -203,6 +284,7 @@ function prevImage() {
 
 .tech-gallery {
   display: grid;
+  flex: 1;
   grid-template-columns: minmax(56px, 1fr) minmax(0, 400px) minmax(56px, 1fr);
   align-items: center;
   gap: 20px;
@@ -229,6 +311,8 @@ function prevImage() {
 .about-btn-1,
 .about-btn-2 {
   display: grid;
+  width: 56px;
+  height: 56px;
   place-items: center;
   background-color: transparent;
   cursor: pointer;
@@ -236,6 +320,13 @@ function prevImage() {
   outline: none;
   border: none;
   color: var(--accent);
+}
+
+.about-btn-1:focus-visible,
+.about-btn-2:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+  border-radius: 50%;
 }
 
 #tech-left,
@@ -292,7 +383,7 @@ function prevImage() {
         font-size: 17px;
   }
   .tech-gallery {
-        grid-template-columns: 40px minmax(0, 1fr) 40px;
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
         gap: 12px;
   }
   .tech-image-stage {
@@ -320,8 +411,7 @@ function prevImage() {
 
 @media (max-width: 390px) {
   .tech-gallery {
-        grid-template-columns: 36px minmax(0, 1fr) 36px;
-        gap: 8px;
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
   }
   #tech-left,
   #tech-right {
@@ -331,7 +421,6 @@ function prevImage() {
 
 @media (max-width: 760px) {
   #about {
-        min-height: auto;
         padding-bottom: 24px;
   }
   .about-heading-row {
@@ -341,10 +430,17 @@ function prevImage() {
         margin-top: 8px;
   }
   .tech-gallery {
-        column-gap: 20px;
+        grid-template-columns: 44px minmax(0, 1fr) 44px;
+        gap: 12px;
   }
-  .about-btn-1 {
-        transform: translateX(-14px);
+  .about-btn-1,
+  .about-btn-2 {
+        width: 44px;
+        height: 44px;
+  }
+  #tech-left,
+  #tech-right {
+        font-size: 38px;
   }
 }
 
@@ -356,9 +452,20 @@ function prevImage() {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .fade-enter-active,
+  .fade-leave-active {
+    transition: none;
+  }
+
   #learn-more,
   #learn-right {
     transition: none;
+  }
+
+  #learn-right:hover,
+  .learn-more-arrow:focus-visible #learn-right {
+    translate: none;
+    scale: 1;
   }
 }
 </style>

@@ -1,12 +1,32 @@
 <template>
-  <section id="works">
-    <h1 class="works-h">projects</h1>
-    <p class="works-hero-p">
+  <section ref="projectsRef" id="works">
+    <motion.h2
+      class="works-h"
+      :style="{ x: prefersReducedMotion ? 0 : headingX }"
+      :variants="headingVariants"
+      :initial="initialVariant"
+      :whileInView="prefersReducedMotion ? false : 'visible'"
+      :inViewOptions="{ once: true, amount: 0.25 }"
+    >projects</motion.h2>
+    <motion.p
+      class="works-hero-p"
+      :style="{ x: prefersReducedMotion ? 0 : introX }"
+      :variants="introVariants"
+      :initial="initialVariant"
+      :whileInView="prefersReducedMotion ? false : 'visible'"
+      :inViewOptions="{ once: true, amount: 0.25 }"
+    >
       Some of the things I've built while learning, experimenting, and <br />
       putting my ideas into practice. Each project has taught <br />
       me something new and helped me become a better developer.
-    </p>
-    <div class="view-all">
+    </motion.p>
+    <motion.div
+      class="view-all"
+      :variants="ctaVariants"
+      :initial="initialVariant"
+      :whileInView="prefersReducedMotion ? false : 'visible'"
+      :inViewOptions="{ once: true, amount: 0.3 }"
+    >
       <button
         id="view-more"
         type="button"
@@ -27,9 +47,17 @@
           aria-hidden="true"
         ></i>
       </a>
-    </div>
+    </motion.div>
     <div class="projects-summary">
-      <div class="project-item">
+      <motion.div
+        class="project-item"
+        :style="{ x: prefersReducedMotion ? 0 : rowOffsets[0] }"
+        :variants="projectVariants"
+        :custom="0"
+        :initial="initialVariant"
+        :whileInView="prefersReducedMotion ? false : 'visible'"
+        :inViewOptions="{ once: true, amount: 0.14 }"
+      >
         <span class="project-year">2026</span>
 
         <div class="project-info">
@@ -47,9 +75,17 @@
         >
           Discover
         </button>
-      </div>
+      </motion.div>
 
-      <div class="project-item featured">
+      <motion.div
+        class="project-item featured"
+        :style="{ x: prefersReducedMotion ? 0 : rowOffsets[1] }"
+        :variants="projectVariants"
+        :custom="1"
+        :initial="initialVariant"
+        :whileInView="prefersReducedMotion ? false : 'visible'"
+        :inViewOptions="{ once: true, amount: 0.14 }"
+      >
         <span class="project-year">2026</span>
 
         <div class="project-info">
@@ -68,9 +104,17 @@
         >
           Discover
         </button>
-      </div>
+      </motion.div>
 
-      <div class="project-item">
+      <motion.div
+        class="project-item"
+        :style="{ x: prefersReducedMotion ? 0 : rowOffsets[2] }"
+        :variants="projectVariants"
+        :custom="2"
+        :initial="initialVariant"
+        :whileInView="prefersReducedMotion ? false : 'visible'"
+        :inViewOptions="{ once: true, amount: 0.14 }"
+      >
         <span class="project-year">2026</span>
 
         <div class="project-info">
@@ -88,13 +132,102 @@
         >
           Discover
         </button>
-      </div>
+      </motion.div>
     </div>
   </section>
 </template>
 
 <script setup>
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import {
+  motion,
+  useReducedMotion,
+  useScroll,
+  useSpring,
+  useTransform,
+} from "motion-v";
+
+const projectsRef = ref(null);
+const prefersReducedMotion = useReducedMotion();
+const initialVariant = computed(() =>
+  prefersReducedMotion.value ? "visible" : "hidden",
+);
+
+const { scrollYProgress } = useScroll({
+  target: projectsRef,
+  offset: ["start end", "end start"],
+});
+const easedProgress = useSpring(scrollYProgress, {
+  stiffness: 82,
+  damping: 27,
+  restDelta: 0.001,
+});
+const headingX = useTransform(easedProgress, [0, 1], [22, -22]);
+const introX = useTransform(easedProgress, [0, 1], [-18, 18]);
+const rowOffsets = [
+  useSpring(useTransform(easedProgress, [0, 1], [-20, 20]), {
+    stiffness: 75,
+    damping: 24,
+    restDelta: 0.001,
+  }),
+  useSpring(useTransform(easedProgress, [0, 1], [20, -20]), {
+    stiffness: 75,
+    damping: 24,
+    restDelta: 0.001,
+  }),
+  useSpring(useTransform(easedProgress, [0, 1], [-16, 16]), {
+    stiffness: 75,
+    damping: 24,
+    restDelta: 0.001,
+  }),
+];
+
+const headingVariants = {
+  hidden: { opacity: 0, y: 28, clipPath: "inset(0 18% 0 0)" },
+  visible: {
+    opacity: 1,
+    y: 0,
+    clipPath: "inset(0 0% 0 0)",
+    transition: { duration: 0.72, ease: [0.22, 0.61, 0.36, 1] },
+  },
+};
+
+const introVariants = {
+  hidden: { opacity: 0, y: 18 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.64, ease: "easeOut", delay: 0.08 },
+  },
+};
+
+const ctaVariants = {
+  hidden: { opacity: 0, scale: 0.94 },
+  visible: {
+    opacity: 1,
+    scale: 1,
+    transition: { type: "spring", stiffness: 170, damping: 19 },
+  },
+};
+
+const projectVariants = {
+  hidden: (index) => ({
+    opacity: 0,
+    y: index === 1 ? 34 : 26,
+    scale: index === 1 ? 0.97 : 0.99,
+  }),
+  visible: (index) => ({
+    opacity: 1,
+    y: 0,
+    scale: 1,
+    transition: {
+      duration: 0.64,
+      delay: index * 0.09,
+      ease: [0.22, 0.61, 0.36, 1],
+    },
+  }),
+};
+
 function openLink(url) {
   window.open(url, "_blank", "noopener,noreferrer");
 }
@@ -104,9 +237,10 @@ function openLink(url) {
 #works {
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
   box-sizing: border-box;
   background-color: var(--bg);
-  margin-top: 50px;
+  margin-top: 28px;
   padding: 64px 8% 72px;
 }
 
@@ -120,7 +254,7 @@ function openLink(url) {
 .works-hero-p {
   width: min(100%, 700px);
   margin: 0 0 30px auto;
-  margin-top: 40px;
+  margin-top: 24px;
   text-align: right;
   font-size: 20px;
   color: var(--accent);
@@ -196,6 +330,12 @@ function openLink(url) {
   gap: 30px;
   padding: 32px 16px;
   border-top: 1px solid rgba(220, 255, 150, 0.35);
+  transition: background-color 220ms ease;
+}
+
+.project-item:not(.featured):hover,
+.project-item:not(.featured):focus-within {
+  background-color: rgba(98, 105, 237, 0.08);
 }
 
 .project-item:last-child {
@@ -238,7 +378,29 @@ function openLink(url) {
   color: var(--accent);
   font-size: 12px;
   cursor: pointer;
-  transition: 0.25s ease;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.project-btn:hover,
+.project-btn:focus-visible {
+  transform: translateY(-2px);
+  border-color: var(--accent);
+}
+
+.project-btn:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.project-item.featured .project-btn:hover,
+.project-item.featured .project-btn:focus-visible {
+  background: transparent;
+  color: var(--bg);
+  border: 1px solid var(--bg);
 }
 
 .project-item.featured {
@@ -316,7 +478,7 @@ function openLink(url) {
 
 @media (max-width: 760px) {
   #works {
-    margin-top: 24px;
+    margin-top: 18px;
   }
 }
 
@@ -328,8 +490,19 @@ function openLink(url) {
 
 @media (prefers-reduced-motion: reduce) {
   #view-more,
-  #works-right {
+  #works-right,
+  .project-item,
+  .project-btn {
     transition: none;
+  }
+
+  #works-right:hover,
+  .view-all > a:focus-visible #works-right,
+  .project-btn:hover,
+  .project-btn:focus-visible {
+    translate: none;
+    transform: none;
+    scale: 1;
   }
 }
 </style>

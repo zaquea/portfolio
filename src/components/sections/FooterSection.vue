@@ -91,6 +91,7 @@ const currentYear = new Date().getFullYear();
 .site-footer {
   width: 100%;
   box-sizing: border-box;
+  min-height: 0;
   padding: clamp(32px, 5vw, 56px) 8% 24px;
   border-top: 1px solid rgba(98, 105, 237, 0.35);
   background: var(--bg);
@@ -262,8 +263,8 @@ const currentYear = new Date().getFullYear();
   justify-content: space-between;
   align-items: center;
   gap: 12px 24px;
-  margin-top: 36px;
-  padding-top: 18px;
+  margin-top: clamp(32px, 5vw, 52px);
+  padding-top: 24px;
   border-top: 1px solid rgba(98, 105, 237, 0.25);
   font-size: 13px;
 }
@@ -310,6 +311,7 @@ const currentYear = new Date().getFullYear();
 
   .footer-bottom {
     margin-top: 28px;
+    padding-top: 22px;
     align-items: flex-start;
     flex-direction: column;
   }
